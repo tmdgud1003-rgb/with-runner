@@ -1,0 +1,97 @@
+### 1. 회원가입 (REQ-001)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "password123",
+  "nickname": "레이드방장"
+}
+
+### 이메일 중복 확인
+POST http://localhost:3000/api/auth/check-email
+Content-Type: application/json
+
+{
+  "email": "new-user@example.com"
+}
+
+### 2. 로그인 실패 테스트 (5번 연속 클릭 시 403 잠금 확인 - REQ-002)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "wrong_password"
+}
+
+### 3. 정상 로그인 및 JWT 토큰 발급
+# @name login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "password123"
+}
+
+### 4. 관리자 전용 레이드 방 개설 (위 3번 실행 후 자동 토큰 연동)
+@authToken = {{login.response.body.token}}
+
+POST http://localhost:3000/api/admin/raids
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "bossName": "심야의 화염 드래곤",
+  "startTime": "2026-12-01T21:00:00+09:00",
+  "durationMin": 60,
+  "targetKmPerUser": 5.0
+}
+
+### 내 대시보드 및 러닝 기록 조회
+GET http://localhost:3000/api/users/me
+Authorization: Bearer {{authToken}}
+
+### 일일 출석 체크
+POST http://localhost:3000/api/users/attendance
+Authorization: Bearer {{authToken}}
+
+### 프로필 이미지 URL 등록
+PATCH http://localhost:3000/api/users/profile-image
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "profileImageUrl": "https://example.com/profile.jpg"
+}
+
+### 프리 러닝 기록 저장
+POST http://localhost:3000/api/runs
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "runMode": "FREE",
+  "targetPace": null,
+  "distanceKm": 3.2,
+  "durationSec": 1200,
+  "avgPace": 375,
+  "avgSpm": 170,
+  "routeJson": []
+}
+
+### 티어 테스트 러닝 기록 저장
+POST http://localhost:3000/api/runs
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "runMode": "TIER_TEST",
+  "targetPace": 360,
+  "distanceKm": 5.0,
+  "durationSec": 1750,
+  "avgPace": 350,
+  "avgSpm": 175,
+  "routeJson": []
+}
